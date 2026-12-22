@@ -236,7 +236,8 @@ private fun ExplorerScreen(modifier: Modifier, fg: Color, panel: Color, context:
         Station("Fun Radio", "Direct, replays et podcasts", "https://www.funradio.fr/", "Groupe M6"),
         Station("Chérie FM", "Direct, radios digitales et podcasts", "https://www.cheriefm.fr/", "NRJ Group"),
         Station("BFM Radio", "Information en continu", "https://www.bfmtv.com/en-direct/bfm-radio/", "RMC BFM"),
-        Station("BFM Business", "Économie et actualité en continu", "https://www.bfmtv.com/economie/", "RMC BFM")
+        Station("BFM Business", "Économie et actualité en continu", "https://www.bfmtv.com/economie/", "RMC BFM"),
+        Station("Spotify", "Ouvrir tes playlists dans l’application Spotify", "https://open.spotify.com/", "Application externe")
     )
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
