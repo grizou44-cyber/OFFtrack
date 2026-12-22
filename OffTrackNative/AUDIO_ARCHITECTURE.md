@@ -33,3 +33,9 @@ Il n'existe pas de catalogue éditorial commun ouvert aux marques listées. Les 
 ## Lecture libre
 
 Les fichiers audio locaux restent lus par le moteur Media3. Les programmes personnalisés peuvent inclure ces fichiers. Les flux radio ajoutés manuellement sont lus dans OffTrack, sous réserve que leur éditeur autorise cet usage.
+
+
+## Catalogue podcast intégré
+- BFM Business — Good Morning Business : lecture du flux RSS officiel `https://feeds.simplecast.com/GwKPZCN1`, lien RSS publié depuis la page officielle de l'émission.
+- OffTrack charge les épisodes et lit leur enclosure audio avec Media3.
+- Les autres catalogues RTL, Fun Radio et Chérie FM ne sont pas déclarés intégrés tant que leurs flux/API officiels et leurs conditions d'usage ne sont pas confirmés.
