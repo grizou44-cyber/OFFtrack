@@ -1,0 +1,27 @@
+version: 2.1
+
+jobs:
+  build-debug-apk:
+    docker:
+      - image: cimg/android:2026.11.1
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Extract Android project
+          command: |
+            unzip -q OffTrackAndroid-source.zip
+            test -f OffTrackAndroid/app/build.gradle.kts
+      - run:
+          name: Build debug APK
+          command: |
+            cd OffTrackAndroid
+            gradle --no-daemon assembleDebug
+      - store_artifacts:
+          path: OffTrackAndroid/app/build/outputs/apk/debug
+          destination: apk-debug
+
+workflows:
+  android-build:
+    jobs:
+      - build-debug-apk
