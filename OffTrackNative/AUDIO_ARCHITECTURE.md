@@ -1,28 +1,30 @@
-# OffTrack — architecture audio
+# OffTrack — état réel de la V1 en cours
 
-## Deux modes indépendants
+## Fonctionnalités présentes dans le code
+- Application Android native Kotlin / Jetpack Compose.
+- Navigation Accueil, Explorer, Studio et Bibliothèque.
+- Thème clair/sombre mémorisé.
+- Import de plusieurs fichiers audio depuis le sélecteur Android.
+- Conservation locale des URI et titres des fichiers importés.
+- Création et sauvegarde locale de programmes composés de ces fichiers.
+- Lecture en file d'attente avec Media3 / ExoPlayer.
+- Service MediaSession pour poursuivre la lecture lorsque l'activité n'est plus au premier plan et exposer les commandes média Android.
+- Explorer ouvre les pages officielles de RTL, Fun Radio, Chérie FM, BFM Radio, BFM Business et Spotify.
 
-### Mode libre
-- Moteur natif Android basé sur AndroidX Media3 / ExoPlayer.
-- Destiné aux flux radio, podcasts et fichiers locaux dont l'intégration et la diffusion dans OffTrack sont autorisées.
-- Les URL de flux ne sont pas codées en dur : chaque source doit être vérifiée et ses conditions d'utilisation validées.
-- La classe `FreeAudioPlayer` fournit le socle de lecture, pause, reprise, recherche et écoute des changements d'état.
+## Limites à ne pas masquer
+- Les cartes radio ouvrent pour l'instant les plateformes officielles : elles ne prétendent pas lire les flux directement dans OffTrack.
+- Aucun flux radio tiers n'est intégré tant que le diffuseur n'a pas fourni un flux stable et autorisé pour cet usage.
+- Spotify ouvre sa plateforme officielle. Le contrôle intégré App Remote n'est pas encore connecté : il faut enregistrer l'application dans Spotify Developer Dashboard, disposer du Client ID et déclarer l'URI de redirection.
+- Les programmes enregistrés assemblent les fichiers audio locaux importés. Ils ne mélangent pas de contenus Spotify et de flux radio.
+- La compilation et les essais sur appareil restent nécessaires avant de déclarer cette version validée.
 
-### Mode Spotify
-- Connecteur séparé du moteur libre.
-- La lecture Spotify doit rester gérée par l'application Spotify via son SDK App Remote.
-- OffTrack pourra demander l'autorisation de connexion et piloter la lecture compatible avec les règles Spotify.
-- Les pistes Spotify ne seront pas mixées, enchaînées ou superposées à des flux radio tiers. Le programme devra respecter cette séparation.
+## Prochaines intégrations nécessaires pour une V1 complète
+1. Tester et corriger la compilation et les essais réels du service MediaSession sur Android.
+2. Connecteur Spotify App Remote après fourniture du Client ID et configuration du redirect URI.
+3. Accords / API / flux autorisés des radios et catalogues de podcasts.
+4. Métadonnées, recherche et catalogue de programmes/chroniques des éditeurs.
+5. Édition complète des programmes (réordonner, supprimer, durée cible) et gestion des favoris.
+6. Écran de lecture détaillé avec progression, navigation, reprise et erreurs explicites.
 
-## État de cette première étape
-
-- [x] Choix Libre / Spotify dans l'écran d'accueil.
-- [x] Mémorisation du mode choisi sur l'appareil.
-- [x] Dépendances Media3 et permission réseau.
-- [x] Socle de lecteur autonome `FreeAudioPlayer`.
-- [ ] Enregistrement de l'application OffTrack dans le portail développeur Spotify (Client ID et URI de redirection).
-- [ ] Connexion OAuth / App Remote réelle et testée.
-- [ ] Validation des flux et droits d'intégration pour RTL, Fun Radio, Chérie FM et BFM.
-- [ ] Lecture réelle, commandes, progression et reprise dans l'interface.
-
-Aucune source radio n'est considérée comme connectée tant que son flux et son autorisation ne sont pas validés. Le choix Spotify affiché dans cette version sélectionne le mode, mais ne réalise pas encore l'authentification.
+## Politique Spotify
+Spotify impose que ses contenus ne soient pas mélangés, enchaînés ou superposés à des contenus audio externes. Le mode Spotify reste donc séparé du lecteur libre.
