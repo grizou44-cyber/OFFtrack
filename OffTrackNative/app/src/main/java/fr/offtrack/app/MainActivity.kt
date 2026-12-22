@@ -1,6 +1,7 @@
 package fr.offtrack.app
 
 import android.content.Context
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -262,8 +263,48 @@ private fun ExplorerScreen(modifier: Modifier, fg: Color, panel: Color, context:
             }
         }
         item {
-            Text("L'intégration directe des flux radio et des replays dépend des autorisations et interfaces fournies par chaque éditeur. OffTrack n'affiche pas de faux bouton de lecture pour ces sources.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+            Text("RADIOS · ACCÈS ÉDITEUR", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+            Text("Les stations s'ouvrent sur leurs plateformes officielles. La lecture interne sera activée dès que les éditeurs fourniront un flux et les droits d'intégration nécessaires.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
         }
+        item {
+            SpotifyConnectPanel(context = context, fg = fg, panel = panel)
+        }
+    }
+}
+
+@Composable
+private fun SpotifyConnectPanel(context: Context, fg: Color, panel: Color) {
+    val prefs = remember { context.getSharedPreferences("offtrack_v1", Context.MODE_PRIVATE) }
+    var clientId by remember { mutableStateOf(prefs.getString("spotify_client_id", "") ?: "") }
+    var spotifyUri by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("Non connecté") }
+    var connected by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(18.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("SPOTIFY", color = fg, fontWeight = FontWeight.Black, fontSize = 16.sp, letterSpacing = 1.2.sp)
+            Spacer(Modifier.weight(1f))
+            Text(if (connected) "CONNECTÉ" else "À CONFIGURER", color = if (connected) Color(0xFF299B70) else Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
+        Text("Connecte ton compte Spotify pour piloter sa lecture depuis OffTrack. L'application Spotify doit être installée.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+        OutlinedTextField(value = clientId, onValueChange = { clientId = it.trim(); prefs.edit().putString("spotify_client_id", clientId).apply() }, label = { Text("Spotify Client ID") }, placeholder = { Text("Identifiant de ton application développeur") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Button(onClick = {
+            val activity = context as? Activity
+            if (activity == null) status = "Impossible d'ouvrir l'autorisation depuis cet écran."
+            else SpotifyRemoteManager.connect(activity, clientId, "offtrack://callback") { ok, message -> connected = ok; status = message }
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent)) {
+            Icon(Icons.Filled.Link, null); Spacer(Modifier.width(7.dp)); Text(if (connected) "Reconnecter Spotify" else "Connecter Spotify")
+        }
+        OutlinedTextField(value = spotifyUri, onValueChange = { spotifyUri = it }, label = { Text("Lien ou URI Spotify") }, placeholder = { Text("https://open.spotify.com/playlist/...") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { SpotifyRemoteManager.play(spotifyUri) { _, message -> status = message } }, enabled = connected && spotifyUri.isNotBlank(), modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Accent)) {
+                Icon(Icons.Filled.PlayArrow, null); Text("Lire")
+            }
+            OutlinedButton(onClick = { SpotifyRemoteManager.pause { _, message -> status = message } }, enabled = connected, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Filled.Pause, null); Text("Pause")
+            }
+        }
+        Text(status, color = Muted, fontSize = 11.sp)
+        Text("Spotify reste un lecteur séparé : ses contenus ne peuvent pas être mixés avec les flux radio dans un même programme.", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
     }
 }
 
