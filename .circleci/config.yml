@@ -8,21 +8,12 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Extract Android project
+          name: Build native OffTrack app
           command: |
-            unzip -q OffTrackAndroid-source.zip
-            test -f OffTrackAndroid/app/build.gradle.kts
-      - run:
-          name: Align Java and Kotlin JVM targets
-          command: |
-            python3 -c 'from pathlib import Path; import re; p=Path("OffTrackAndroid/app/build.gradle.kts"); s=p.read_text(); m=re.search(r"android\s*\{", s); s=re.sub(r"sourceCompatibility\s*=\s*JavaVersion\.VERSION_\w+", "sourceCompatibility = JavaVersion.VERSION_21", s); s=re.sub(r"targetCompatibility\s*=\s*JavaVersion\.VERSION_\w+", "targetCompatibility = JavaVersion.VERSION_21", s); s=s if "sourceCompatibility =" in s and "targetCompatibility =" in s else (s[:m.end()] + "\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_21\n        targetCompatibility = JavaVersion.VERSION_21\n    }\n" + s[m.end():] if m else (_ for _ in ()).throw(SystemExit("Could not find android block"))); p.write_text(s)'
-      - run:
-          name: Build debug APK
-          command: |
-            cd OffTrackAndroid
+            cd OffTrackNative
             gradle --no-daemon assembleDebug
       - store_artifacts:
-          path: OffTrackAndroid/app/build/outputs/apk/debug
+          path: OffTrackNative/app/build/outputs/apk/debug
           destination: apk-debug
 
 workflows:
