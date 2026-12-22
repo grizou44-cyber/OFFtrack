@@ -13,6 +13,41 @@ jobs:
             unzip -q OffTrackAndroid-source.zip
             test -f OffTrackAndroid/app/build.gradle.kts
       - run:
+          name: Align Java and Kotlin JVM targets
+          command: |
+            python3 - <<'PY'
+            from pathlib import Path
+            import re
+
+            path = Path("OffTrackAndroid/app/build.gradle.kts")
+            source = path.read_text()
+            if "compileOptions {" in source:
+                source = re.sub(
+                    r"sourceCompatibility\s*=\s*JavaVersion\.VERSION_\w+",
+                    "sourceCompatibility = JavaVersion.VERSION_21",
+                    source
+                )
+                source = re.sub(
+                    r"targetCompatibility\s*=\s*JavaVersion\.VERSION_\w+",
+                    "targetCompatibility = JavaVersion.VERSION_21",
+                    source
+                )
+                if "sourceCompatibility =" not in source or "targetCompatibility =" not in source:
+                    raise SystemExit("Existing compileOptions block needs manual inspection")
+            else:
+                match = re.search(r"android\s*\{", source)
+                if not match:
+                    raise SystemExit("Could not find android { block in app/build.gradle.kts")
+                insertion = """
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_21
+                    targetCompatibility = JavaVersion.VERSION_21
+                }
+            """
+                source = source[:match.end()] + insertion + source[match.end():]
+            path.write_text(source)
+            PY
+      - run:
           name: Build debug APK
           command: |
             cd OffTrackAndroid
