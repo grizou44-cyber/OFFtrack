@@ -97,8 +97,7 @@ private fun HomeScreen(modifier: Modifier, dark: Boolean, fg: Color, panel: Colo
         item {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("BONSOIR", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("Ton trajet.
-Ta bande-son.", color = fg, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.2).sp)
+                Text("Ton trajet.\nTa bande-son.", color = fg, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.2).sp)
                 Text("L'actualité, les voix et la musique que tu as choisies.", color = Muted, fontSize = 13.sp)
             }
         }
@@ -212,8 +211,7 @@ private fun PlayerArtwork(dark: Boolean) {
         Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
             Text("OFFTRACK  /  ÉDITION DU SOIR", color = Color.White.copy(alpha = .7f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.7.sp)
             Spacer(Modifier.height(5.dp))
-            Text("L'INFO
-EN MOUVEMENT", color = Color.White, fontSize = 28.sp, lineHeight = 29.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
+            Text("L'INFO\nEN MOUVEMENT", color = Color.White, fontSize = 28.sp, lineHeight = 29.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
         }
         Text("RTL", Modifier.align(Alignment.TopStart).padding(18.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
         Icon(Icons.Filled.GraphicEq, null, Modifier.align(Alignment.CenterEnd).padding(end = 22.dp).size(36.dp), tint = Color.White.copy(alpha = .7f))
