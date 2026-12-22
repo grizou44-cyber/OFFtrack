@@ -134,7 +134,6 @@ private fun OffTrackApp() {
                 }
                 "Studio" -> StudioScreen(Modifier.padding(padding), fg, panel, tracks, programName, { programName = it },
                     { picker.launch(arrayOf("audio/*")) },
-                    { track -> tracks = tracks + track; saveTracks(prefs, tracks) },
                     { name, selection ->
                         if (selection.isNotEmpty()) {
                             programs = programs.filterNot { it.first == name } + (name to selection)
