@@ -8,6 +8,11 @@ jobs:
     steps:
       - checkout
       - run:
+          name: Download official Spotify App Remote SDK
+          command: |
+            mkdir -p OffTrackNative/app/libs
+            curl -fL --retry 3 "https://github.com/spotify/android-sdk/releases/download/v0.8.0-appremote_v2.1.0-auth/spotify-app-remote-release-0.8.0.aar" -o OffTrackNative/app/libs/spotify-app-remote-release-0.8.0.aar
+      - run:
           name: Build native OffTrack app
           command: |
             cd OffTrackNative
