@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 
 private val Ink = Color(0xFF17191D)
 private val Paper = Color(0xFFF4F2ED)
@@ -42,6 +43,10 @@ private fun OffTrackApp() {
     var dark by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf("Accueil") }
     var playing by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("offtrack_settings", android.content.Context.MODE_PRIVATE) }
+    var audioMode by remember { mutableStateOf(preferences.getString("audio_mode", "Libre") ?: "Libre") }
+    var showSpotifyInfo by remember { mutableStateOf(false) }
     val bg = if (dark) Night else Paper
     val fg = if (dark) Color(0xFFF4F1EA) else Ink
     val panel = if (dark) Panel else Color.White
@@ -60,17 +65,25 @@ private fun OffTrackApp() {
             }
         ) { padding ->
             when (tab) {
-                "Accueil" -> HomeScreen(Modifier.padding(padding), dark, fg, panel, playing, { playing = !playing }, { dark = !dark })
+                "Accueil" -> HomeScreen(Modifier.padding(padding), dark, fg, panel, playing, audioMode, { playing = !playing }, { dark = !dark }, { mode -> audioMode = mode; preferences.edit().putString("audio_mode", mode).apply() }, { showSpotifyInfo = true })
                 "Explorer" -> SimpleListScreen(Modifier.padding(padding), "Explorer", "Trouve les voix qui rythment ton trajet.", listOf("RTL", "FUN RADIO", "CHÉRIE FM", "BFM", "SPOTIFY"), fg, panel)
                 "Studio" -> SimpleListScreen(Modifier.padding(padding), "Studio", "Compose ton trajet, à ta façon.", listOf("Mes favoris", "Actualité du matin", "Météo", "Chroniques", "Ma musique"), fg, panel)
                 else -> SimpleListScreen(Modifier.padding(padding), "Bibliothèque", "Tes programmes et tes sélections.", listOf("Mes trajets", "Mes favoris", "Écoutés récemment"), fg, panel)
             }
         }
+        if (showSpotifyInfo) {
+            AlertDialog(
+                onDismissRequest = { showSpotifyInfo = false },
+                title = { Text("Connexion Spotify") },
+                text = { Text("Le mode Spotify est prévu séparément. Pour activer la connexion réelle, il faudra enregistrer OffTrack dans le portail développeur Spotify et renseigner son identifiant client et son URI de redirection. La lecture restera pilotée par l'application Spotify, sans mélange avec les flux radio.") },
+                confirmButton = { TextButton(onClick = { showSpotifyInfo = false }) { Text("Compris") } }
+            )
+        }
     }
 }
 
 @Composable
-private fun HomeScreen(modifier: Modifier, dark: Boolean, fg: Color, panel: Color, playing: Boolean, onPlay: () -> Unit, onTheme: () -> Unit) {
+private fun HomeScreen(modifier: Modifier, dark: Boolean, fg: Color, panel: Color, playing: Boolean, audioMode: String, onPlay: () -> Unit, onTheme: () -> Unit, onModeChange: (String) -> Unit, onSpotifyConnect: () -> Unit) {
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 22.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -88,6 +101,9 @@ private fun HomeScreen(modifier: Modifier, dark: Boolean, fg: Color, panel: Colo
 Ta bande-son.", color = fg, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.2).sp)
                 Text("L'actualité, les voix et la musique que tu as choisies.", color = Muted, fontSize = 13.sp)
             }
+        }
+        item {
+            AudioModePanel(audioMode, fg, panel, onModeChange, onSpotifyConnect)
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -140,6 +156,50 @@ Ta bande-son.", color = fg, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = F
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 listOf("RTL", "FUN", "CHÉRIE", "BFM").forEach { SourcePill(it, fg, panel) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudioModePanel(mode: String, fg: Color, panel: Color, onModeChange: (String) -> Unit, onSpotifyConnect: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(panel, RoundedCornerShape(15.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(11.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("TON MODE D'ÉCOUTE", color = fg, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                Text("Choisis comment OffTrack utilise ta musique.", color = Muted, fontSize = 11.sp)
+            }
+            Text("BÊTA", color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Libre", "Spotify").forEach { option ->
+                val selected = mode == option
+                Surface(
+                    modifier = Modifier.weight(1f).clickable { onModeChange(option) },
+                    color = if (selected) Accent.copy(alpha = .14f) else Color.Transparent,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, if (selected) Accent else fg.copy(alpha = .13f))
+                ) {
+                    Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(if (option == "Libre") Icons.Filled.Radio else Icons.Filled.MusicNote, null, tint = if (selected) Accent else Muted, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text(option, color = if (selected) Accent else fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+        Text(
+            if (mode == "Libre") "Lecteur OffTrack autonome · radios et fichiers autorisés" else "Compte Spotify · lecture déléguée à l'application Spotify",
+            color = Muted, fontSize = 11.sp
+        )
+        if (mode == "Spotify") {
+            TextButton(onClick = onSpotifyConnect, contentPadding = PaddingValues(0.dp)) {
+                Text("Préparer la connexion Spotify", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(4.dp))
+                Icon(Icons.Filled.ArrowForward, null, tint = Accent, modifier = Modifier.size(14.dp))
             }
         }
     }
