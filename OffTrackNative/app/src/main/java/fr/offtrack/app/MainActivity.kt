@@ -127,7 +127,10 @@ private fun OffTrackApp() {
                     { dark = !dark; prefs.edit().putBoolean("dark", dark).apply() },
                     { controller?.let { c -> if (c.mediaItemCount > 0) { if (c.isPlaying) c.pause() else c.play() } } },
                     { tab = "Studio" })
-                "Explorer" -> ExplorerScreen(Modifier.padding(padding), fg, panel, context)
+                "Explorer" -> ExplorerScreen(Modifier.padding(padding), fg, panel, context) { streamName, streamUrl ->
+                    val item = MediaItem.Builder().setUri(Uri.parse(streamUrl)).setMediaMetadata(MediaMetadata.Builder().setTitle(streamName).setArtist("Flux audio externe").build()).build()
+                    controller?.setMediaItem(item); controller?.prepare(); controller?.play()
+                }
                 "Studio" -> StudioScreen(Modifier.padding(padding), fg, panel, tracks, programName, { programName = it },
                     { picker.launch(arrayOf("audio/*")) },
                     { track -> tracks = tracks + track; saveTracks(prefs, tracks) },
@@ -231,7 +234,7 @@ private fun MetricCard(label: String, value: String, panel: Color, fg: Color, mo
 
 private data class Station(val name: String, val description: String, val url: String, val group: String)
 @Composable
-private fun ExplorerScreen(modifier: Modifier, fg: Color, panel: Color, context: Context) {
+private fun ExplorerScreen(modifier: Modifier, fg: Color, panel: Color, context: Context, onPlayStream: (String, String) -> Unit) {
     val stations = listOf(
         Station("RTL", "Direct, émissions et podcasts", "https://www.rtl.fr/", "Groupe M6"),
         Station("Fun Radio", "Direct, replays et podcasts", "https://www.funradio.fr/", "Groupe M6"),
@@ -267,8 +270,33 @@ private fun ExplorerScreen(modifier: Modifier, fg: Color, panel: Color, context:
             Text("Les stations s'ouvrent sur leurs plateformes officielles. La lecture interne sera activée dès que les éditeurs fourniront un flux et les droits d'intégration nécessaires.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
         }
         item {
+            AuthorizedStreamPanel(fg = fg, panel = panel, onPlay = onPlayStream)
+        }
+        item {
             SpotifyConnectPanel(context = context, fg = fg, panel = panel)
         }
+    }
+}
+
+@Composable
+private fun AuthorizedStreamPanel(fg: Color, panel: Color, onPlay: (String, String) -> Unit) {
+    var stationName by remember { mutableStateOf("") }
+    var streamUrl by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("Colle ici l'adresse d'un flux dont tu disposes et dont l'éditeur autorise la lecture dans une application tierce.") }
+    Column(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(18.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text("FLUX RADIO AUTORISÉ", color = fg, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        OutlinedTextField(value = stationName, onValueChange = { stationName = it }, label = { Text("Nom de la station") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = streamUrl, onValueChange = { streamUrl = it }, label = { Text("URL du flux audio") }, placeholder = { Text("https://…") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Button(onClick = {
+            val parsed = Uri.parse(streamUrl.trim())
+            if ((parsed.scheme == "https" || parsed.scheme == "http") && !parsed.host.isNullOrBlank()) {
+                onPlay(stationName.trim().ifBlank { "Radio en direct" }, streamUrl.trim())
+                message = "Lecture demandée au lecteur OffTrack."
+            } else message = "Adresse invalide : utilise une URL HTTP ou HTTPS."
+        }, enabled = streamUrl.isNotBlank(), modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent)) {
+            Icon(Icons.Filled.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text("Lire le flux")
+        }
+        Text(message, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
     }
 }
 
