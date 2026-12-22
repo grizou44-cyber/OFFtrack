@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -270,10 +271,52 @@ private fun ExplorerScreen(modifier: Modifier, fg: Color, panel: Color, context:
             Text("Les stations s'ouvrent sur leurs plateformes officielles. La lecture interne sera activée dès que les éditeurs fourniront un flux et les droits d'intégration nécessaires.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
         }
         item {
+            BfmPodcastPanel(fg = fg, panel = panel, onPlay = onPlayStream)
+        }
+        item {
             AuthorizedStreamPanel(fg = fg, panel = panel, onPlay = onPlayStream)
         }
         item {
             SpotifyConnectPanel(context = context, fg = fg, panel = panel)
+        }
+    }
+}
+
+@Composable
+private fun BfmPodcastPanel(fg: Color, panel: Color, onPlay: (String, String) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var episodes by remember { mutableStateOf(emptyList<PodcastEpisode>()) }
+    var loading by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("Flux RSS officiel de Good Morning Business.") }
+    Column(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(18.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text("BFM BUSINESS · GOOD MORNING BUSINESS", color = fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text("Épisodes et chroniques publiés dans le flux RSS officiel de l'émission.", color = Muted, fontSize = 11.sp)
+        Button(onClick = {
+            loading = true
+            scope.launch {
+                try {
+                    episodes = PodcastFeedRepository.load("https://feeds.simplecast.com/GwKPZCN1")
+                    message = if (episodes.isEmpty()) "Aucun épisode audio trouvé dans le flux." else "${episodes.size} épisode(s) disponibles."
+                } catch (e: Exception) {
+                    message = "Chargement impossible : ${e.localizedMessage ?: "erreur réseau"}"
+                } finally { loading = false }
+            }
+        }, enabled = !loading, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent)) {
+            if (loading) CircularProgressIndicator(modifier = Modifier.size(17.dp), color = Color.White, strokeWidth = 2.dp)
+            else Icon(Icons.Filled.Refresh, null)
+            Spacer(Modifier.width(7.dp)); Text(if (loading) "Chargement…" else "Charger les épisodes")
+        }
+        Text(message, color = Muted, fontSize = 10.sp)
+        episodes.take(12).forEach { episode ->
+            Row(Modifier.fillMaxWidth().clickable { onPlay(episode.title, episode.audioUrl) }.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.PlayCircle, null, tint = Accent, modifier = Modifier.size(27.dp))
+                Column(Modifier.weight(1f).padding(start = 9.dp)) {
+                    Text(episode.title, color = fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (episode.published.isNotBlank()) Text(episode.published, color = Muted, fontSize = 10.sp)
+                }
+                Icon(Icons.Filled.PlayArrow, null, tint = Muted)
+            }
+            Divider(color = Muted.copy(alpha = .15f))
         }
     }
 }
