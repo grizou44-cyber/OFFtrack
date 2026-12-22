@@ -1,1 +1,2 @@
 Temporary trigger test for CircleCI. Safe to keep; no impact on the Android build.
+Latest trigger check: JVM target fix committed.
