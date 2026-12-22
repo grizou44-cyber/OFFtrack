@@ -7,6 +7,9 @@ jobs:
     working_directory: ~/project
     steps:
       - checkout
+      - restore_cache:
+          keys:
+            - offtrack-debug-keystore-v1
       - run:
           name: Download official Spotify App Remote SDK
           command: |
@@ -17,6 +20,11 @@ jobs:
           command: |
             cd OffTrackNative
             gradle --no-daemon assembleDebug
+            gradle --no-daemon signingReport
+      - save_cache:
+          key: offtrack-debug-keystore-v1
+          paths:
+            - ~/.android/debug.keystore
       - store_artifacts:
           path: OffTrackNative/app/build/outputs/apk/debug
           destination: apk-debug
