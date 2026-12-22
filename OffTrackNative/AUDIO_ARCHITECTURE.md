@@ -1,30 +1,35 @@
-# OffTrack — état réel de la V1 en cours
+# OffTrack V1 — intégrations et configuration
 
-## Fonctionnalités présentes dans le code
-- Application Android native Kotlin / Jetpack Compose.
-- Navigation Accueil, Explorer, Studio et Bibliothèque.
-- Thème clair/sombre mémorisé.
-- Import de plusieurs fichiers audio depuis le sélecteur Android.
-- Conservation locale des URI et titres des fichiers importés.
-- Création et sauvegarde locale de programmes composés de ces fichiers.
-- Lecture en file d'attente avec Media3 / ExoPlayer.
-- Service MediaSession pour poursuivre la lecture lorsque l'activité n'est plus au premier plan et exposer les commandes média Android.
-- Explorer ouvre les pages officielles de RTL, Fun Radio, Chérie FM, BFM Radio, BFM Business et Spotify.
+## Spotify App Remote
 
-## Limites à ne pas masquer
-- Les cartes radio ouvrent pour l'instant les plateformes officielles : elles ne prétendent pas lire les flux directement dans OffTrack.
-- Aucun flux radio tiers n'est intégré tant que le diffuseur n'a pas fourni un flux stable et autorisé pour cet usage.
-- Spotify ouvre sa plateforme officielle. Le contrôle intégré App Remote n'est pas encore connecté : il faut enregistrer l'application dans Spotify Developer Dashboard, disposer du Client ID et déclarer l'URI de redirection.
-- Les programmes enregistrés assemblent les fichiers audio locaux importés. Ils ne mélangent pas de contenus Spotify et de flux radio.
-- La compilation et les essais sur appareil restent nécessaires avant de déclarer cette version validée.
+L'application embarque le SDK officiel Spotify App Remote 0.8.0, téléchargé depuis la release officielle Spotify pendant le build CircleCI. L'écran Explorer permet :
+- de saisir le Client ID de l'application Spotify ;
+- de lancer le parcours d'autorisation Spotify ;
+- de saisir un URI Spotify (spotify:playlist:...) ou un lien open.spotify.com ;
+- de demander la lecture ou la pause via l'application Spotify.
 
-## Prochaines intégrations nécessaires pour une V1 complète
-1. Tester et corriger la compilation et les essais réels du service MediaSession sur Android.
-2. Connecteur Spotify App Remote après fourniture du Client ID et configuration du redirect URI.
-3. Accords / API / flux autorisés des radios et catalogues de podcasts.
-4. Métadonnées, recherche et catalogue de programmes/chroniques des éditeurs.
-5. Édition complète des programmes (réordonner, supprimer, durée cible) et gestion des favoris.
-6. Écran de lecture détaillé avec progression, navigation, reprise et erreurs explicites.
+Configuration nécessaire :
+1. Créer une application sur https://developer.spotify.com/dashboard.
+2. Ajouter le package Android `fr.offtrack.app`.
+3. Déclarer exactement l'URI de redirection `offtrack://callback`.
+4. Ajouter le SHA-1 du certificat de signature debug affiché dans les logs CircleCI après la tâche `signingReport`.
+5. Copier le Client ID dans le champ Spotify de l'écran Explorer d'OffTrack.
+6. Installer Spotify sur le téléphone, ouvrir une session, puis autoriser OffTrack.
 
-## Politique Spotify
-Spotify impose que ses contenus ne soient pas mélangés, enchaînés ou superposés à des contenus audio externes. Le mode Spotify reste donc séparé du lecteur libre.
+Le pipeline conserve le keystore debug dans le cache CircleCI pour stabiliser son empreinte entre les builds. Le Client ID n'est pas un mot de passe. Ne jamais saisir de Client Secret dans l'application.
+
+Spotify a annoncé que les intégrations en Development Mode nécessitent un compte Spotify Premium développeur, avec un maximum de cinq utilisateurs autorisés et des limites d'accès API. Vérifier les conditions applicables au compte développeur. La lecture Spotify reste séparée des radios et des autres contenus audio.
+
+## Radios
+
+Le lecteur Media3 prend en charge les URL HTTP/HTTPS de flux audio, y compris HLS. L'écran Explorer dispose d'un champ pour lire une URL de flux autorisée. Les liens RTL, Fun Radio, Chérie FM, BFM Radio et BFM Business ouvrent les plateformes officielles.
+
+Aucun flux direct de ces éditeurs n'est codé en dur : aucune autorisation d'intégration tierce ni interface publique de flux stable n'a été confirmée pour ces marques. Il faut obtenir de chaque éditeur l'URL de flux utilisable dans une application tierce et les conditions de réutilisation. Ne pas extraire les URL privées des applications/sites ni contourner les protections.
+
+## Catalogue émissions / chroniques
+
+Il n'existe pas de catalogue éditorial commun ouvert aux marques listées. Les catalogues et replays devront être alimentés par API/flux RSS officiellement proposés ou par un accord avec chaque éditeur. Les liens web actuels ne constituent pas une intégration de catalogue.
+
+## Lecture libre
+
+Les fichiers audio locaux restent lus par le moteur Media3. Les programmes personnalisés peuvent inclure ces fichiers. Les flux radio ajoutés manuellement sont lus dans OffTrack, sous réserve que leur éditeur autorise cet usage.
