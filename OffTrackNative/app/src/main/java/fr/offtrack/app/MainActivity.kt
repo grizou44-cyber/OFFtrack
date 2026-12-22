@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -201,20 +202,19 @@ private fun MiniPlayer(playing: Boolean, panel: Color, fg: Color, dark: Boolean,
 }
 
 @Composable
-private fun SimpleListScreen(modifier: Modifier, title: String, subtitle: String, items: List<String>, fg: Color, panel: Color) {
+private fun SimpleListScreen(modifier: Modifier, title: String, subtitle: String, entries: List<String>, fg: Color, panel: Color) {
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(22.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         item {
             Text("OFF", color = fg, fontSize = 29.sp, fontWeight = FontWeight.Black, letterSpacing = (-2).sp)
             Text(title, color = fg, fontSize = 31.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp)
             Text(subtitle, color = Muted, fontSize = 13.sp)
         }
-        items.forEachIndexed { index, item ->
-            item {
-                Row(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(12.dp)).clickable {}.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("%02d".format(index + 1), color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(34.dp))
-                    Text(item, color = fg, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                    Icon(Icons.Filled.ChevronRight, null, tint = Muted)
-                }
+        items(entries) { entry ->
+            val index = entries.indexOf(entry)
+            Row(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(12.dp)).clickable {}.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("%02d".format(index + 1), color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(34.dp))
+                Text(entry, color = fg, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                Icon(Icons.Filled.ChevronRight, null, tint = Muted)
             }
         }
     }
