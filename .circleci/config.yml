@@ -3,7 +3,7 @@ version: 2.1
 jobs:
   build-debug-apk:
     docker:
-      - image: cimg/android:2026.11.1
+      - image: cimg/android:2026.11
     working_directory: ~/project
     steps:
       - checkout
